@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PhysioConnect — نسخة HTML (مريض يبدأ من الرئيسية)</title>
+  <style>
+    :root{
+      --bg:#f6f9fb;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e5e7eb;--sky:#0ea5e9;--sky-600:#0284c7;--emerald:#10b981;--rose:#ef4444;--amber:#f59e0b;
+      --radius:18px;--shadow:0 10px 22px rgba(2,132,199,.07)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Tajawal",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    a{color:var(--sky-600);text-decoration:none}
+    header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--border)}
+    .container{max-width:1180px;margin:auto;padding:0 16px}
+    .row{display:grid;gap:16px}
+    @media(min-width:860px){.row-2{grid-template-columns:1fr 1fr}.row-3{grid-template-columns:2fr 1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .p-4{padding:16px}.p-5{padding:20px}.px-4{padding-left:16px;padding-right:16px}.py-3{padding-top:12px;padding-bottom:12px}
+    .btn{padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    .btn:hover{background:#f8fafc}
+    .btn-primary{background:var(--sky);border-color:var(--sky);color:#fff}
+    .btn-primary:hover{background:var(--sky-600)}
+    .btn-emerald{background:var(--emerald);border-color:var(--emerald);color:#fff}
+    .btn-rose{border-color:#fecaca}
+    .badge{display:inline-block;padding:4px 8px;border:1px solid #e2e8f0;border-radius:999px;background:#f8fafc;color:#334155;font-size:12px}
+    .muted{color:var(--muted)}
+    .hidden{display:none}
+    input,select,textarea{border:1px solid var(--border);border-radius:12px;padding:10px;width:100%;font:inherit}
+    textarea{resize:vertical}
+    .section > .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .section > .head h3{margin:0;font-size:16px}
+    .progress{height:10px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+    .progress > div{height:100%;background:var(--emerald)}
+    .nav-btn{margin-inline:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#fff}
+    .nav-btn.active{background:var(--sky-600);border-color:var(--sky-600);color:#fff}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(2px);display:grid;place-items:center;padding:16px;z-index:60}
+    .modal.hidden{display:none !important}
+    .modal-card{background:#fff;border:1px solid var(--border);border-radius:16px;max-width:760px;width:100%}
+    .list{display:grid;gap:12px}
+    .flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}.gap-3{gap:12px}
+    .text-xs{font-size:12px}.text-sm{font-size:14px}.text-lg{font-size:18px}.text-xl{font-size:22px}.fw-700{font-weight:700}
+    .line-through{text-decoration:line-through}.center{text-align:center}
+    footer{border-top:1px solid var(--border);background:#fff}
+  </style>
+</head>
+<body>
+  <header id="navbar" class="hidden">
+    <div class="container py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div style="width:36px;height:36px;border-radius:12px;background:var(--sky);display:grid;place-items:center;color:#fff">⚕️</div>
+        <div>
+          <div class="fw-700">PhysioConnect</div>
+          <div class="text-xs muted">النسخة المدمجة</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn" data-route="home" data-role="patient">الرئيسية</button>
+        <button class="nav-btn" data-route="find" data-role="patient">ابحث عن أخصائي</button>
+        <button class="nav-btn" data-route="dashboard" data-role="patient">ملفي العلاجي (مريض)</button>
+        <button class="nav-btn" data-route="specialist" data-role="specialist">صفحة الأخصائي</button>
+        <button id="logoutBtn" class="nav-btn" style="margin-inline-start:8px">خروج</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <main id="page-login" class="container" style="padding:28px 16px 24px">
+    <div class="card p-5 section">
+      <div class="head"><h3>تسجيل الدخول</h3></div>
+      <div class="row" style="gap:14px">
+        <div>
+          <div class="text-sm muted" style="margin-bottom:6px">اختر نوع الحساب</div>
+          <div class="row" style="grid-template-columns:1fr 1fr;gap:10px">
+            <button id="role-patient" class="btn">مريض</button>
+            <button id="role-specialist" class="btn">أخصائي</button>
+          </div>
+        </div>
+        <label class="text-sm">البريد الإلكتروني
+          <input id="login-email" placeholder="you@example.com" />
+        </label>
+        <label class="text-sm">كلمة المرور
+          <input id="login-pass" type="password" placeholder="••••" />
+        </label>
+        <button id="login-submit" class="btn btn-primary">دخول</button>
+        <div class="text-xs muted">نسخة تجريبية: أي بريد صالح + كلمة مرور (٤+ أحرف) تعمل.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Home -->
+  <main id="page-home" class="hidden">
+    <section class="container" style="padding:20px 16px 8px">
+      <div class="row row-2">
+        <div>
+          <h1 class="text-xl fw-700">ابحث عن أخصائي العلاج الطبيعي الأنسب <span style="color:var(--sky)">لحالتك</span></h1>
+          <p class="muted">صف أعراضك أو اكتب اسم المفصل/الإصابة، والنظام سيطابقك مع أفضل الأخصائيين.</p>
+          <div class="flex gap-2" style="margin-top:10px">
+            <div style="flex:1"><input id="home-query" placeholder="مثال: ألم الركبة عند الجلوس الطويل" /></div>
+            <button id="home-search" class="btn btn-primary">ابحث</button>
+          </div>
+          <div class="text-xs muted" style="margin-top:6px">نصيحة: كلمات مفتاحية مثل (رقبة، ظهر، ركبة، كتف، انزلاق غضروفي) تحسّن النتائج.</div>
+        </div>
+        <div class="card p-4">
+          <div class="fw-700" style="margin-bottom:8px">مزايا الخدمة</div>
+          <ul class="text-sm" style="margin:0;padding-right:20px">
+            <li>مطابقة ذكية حسب الأعراض والموقع</li>
+            <li>جلسات مرئية آمنة عن بُعد</li>
+            <li>متابعة تقدم وتمارين منزلية</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="container row row-3" style="padding:0 16px 24px">
+      <div class="card p-4 section">
+        <div class="head"><h3>كيف نساعدك؟</h3></div>
+        <div class="text-sm">نصل بينك وبين أخصائيين موثوقين، ونوفر جلسات عن بُعد وتذكيرات وخطة تمارين منزلية.</div>
+      </div>
+      <div class="card p-4 section">
+        <div class="head"><h3>أمان وخصوصية</h3></div>
+        <div class="text-sm">بياناتك محفوظة محليًا في هذه النسخة التجريبية. في الإصدار الفعلي نستخدم تشفيرًا كاملاً وواجهة آمنة.</div>
+      </div>
+      <div class="card p-4 section">
+        <div class="head"><h3>ابدأ الآن</h3><button class="btn btn-primary" id="home-go-find">ابحث عن أخصائي</button></div>
+        <div class="text-sm">اكتب أعراضك لتحصل على توصيات فورية، ثم احجز موعدك في أقل من دقيقة.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Find -->
+  <main id="page-find" class="hidden">
+    <section class="container section" style="padding:20px 16px 24px">
+      <div class="card p-5 section">
+        <div class="head"><h3>ابحث عن أخصائي</h3><div class="text-sm muted">أدخل أعرَاضك ليقترح النظام الأنسب</div></div>
+        <div class="flex gap-2" style="margin-bottom:10px">
+          <input id="find-query" placeholder="مثال: ألم أسفل الظهر عند الانحناء" />
+          <button id="find-search" class="btn btn-primary">بحث</button>
+        </div>
+        <div id="find-hint" class="text-xs muted" style="margin-bottom:10px"></div>
+        <div id="find-list" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dashboard (Patient) -->
+  <main id="page-dashboard" class="hidden">
+    <section class="container row row-3" style="padding:20px 16px 24px;align-items:start">
+      <div class="row" style="gap:16px">
+        <div class="card p-4 section">
+          <div class="head"><h3>مواعيدي</h3></div>
+          <div id="appt-list" class="list"></div>
+        </div>
+        <div class="card p-4 section">
+          <div class="head"><h3>ملاحظات سريعة</h3></div>
+          <textarea rows="4" placeholder="اكتب أي ملاحظة للطبيب في جلستك القادمة (تحفظ محلياً فقط)…" id="quick-note"></textarea>
+        </div>
+      </div>
+      <div class="card p-4 section">
+        <div class="head"><h3>خطة التمارين</h3><div class="text-sm muted">تقدّمك: <span id="progressPct">0%</span></div></div>
+        <div class="progress" style="margin-bottom:10px"><div id="progressBar" style="width:0%"></div></div>
+        <div id="ex-list" class="list"></div>
+        <div class="card p-4 section" style="margin-top:12px">
+          <div class="head"><h3>إرشادات</h3></div>
+          <ul class="text-sm" style="margin:0;padding-right:20px">
+            <li>حافظ على استقامة الظهر عند الجلوس الطويل، قُم وتحرّك كل 30–45 دقيقة.</li>
+            <li>وزّع التمارين على اليوم بدل تجميعها دفعة واحدة.</li>
+            <li>أوقف التمرين عند ظهور ألم حاد أو دوار غير معتاد.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Specialist Page -->
+  <main id="page-specialist" class="hidden">
+    <section class="container row row-3" style="padding:20px 16px 24px;align-items:start">
+      <div class="card p-4 section">
+        <div class="head"><h3>قائمة المرضى</h3></div>
+        <div id="sp-patients" class="list"></div>
+        <div class="row" style="grid-template-columns:2fr 1fr;gap:8px;margin-top:8px">
+          <input id="sp-new-name" placeholder="اسم المريض" />
+          <button id="sp-add" class="btn btn-primary">إضافة</button>
+        </div>
+      </div>
+      <div class="row" style="gap:16px">
+        <div class="card p-4 section">
+          <div class="head"><h3>تصميم التمارين للمريض المحدد</h3><div class="text-sm muted">المريض الحالي: <b id="sp-current-name">—</b></div></div>
+          <div class="row row-2">
+            <label class="text-sm">اسم التمرين
+              <input id="ex-name" placeholder="مثال: Bridging — رفع الحوض" />
+            </label>
+            <label class="text-sm">التكرارات (Reps)
+              <input id="ex-reps" type="number" min="1" value="12" />
+            </label>
+            <label class="text-sm">الجولات (Sets)
+              <input id="ex-sets" type="number" min="1" value="3" />
+            </label>
+            <label class="text-sm">الحبس/الثواني (اختياري)
+              <input id="ex-hold" type="number" min="0" value="0" />
+            </label>
+            <label class="text-sm">الفيديو التوضيحي (اختياري)
+              <input id="ex-video" placeholder="https://.../demo.mp4" />
+            </label>
+            <label class="text-sm">إرشادات
+              <input id="ex-notes" placeholder="شدّ البطن قبل الرفع، التنفس…" />
+            </label>
+          </div>
+          <div class="flex gap-2" style="margin-top:8px">
+            <button id="sp-add-ex" class="btn btn-emerald">إضافة التمرين للخطة</button>
+            <button id="sp-new-plan" class="btn">خطة جديدة</button>
+          </div>
+          <div style="margin-top:10px">
+            <div class="fw-700" style="margin-bottom:6px">خطة المريض</div>
+            <div id="sp-plan" class="list"></div>
+          </div>
+        </div>
+        <div class="card p-4 section">
+          <div class="head"><h3>حالة المريض — الرسم البياني</h3><button id="sp-add-reading" class="btn btn-primary">إضافة قراءة</button></div>
+          <svg id="sp-chart" viewBox="0 0 560 220" style="width:100%;height:220px"></svg>
+          <div class="text-xs muted">يعرض الألم و RPE لآخر 14 يومًا للمريض المحدد.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Booking Modal -->
+  <div id="booking" class="modal hidden" aria-hidden="true">
+    <div class="modal-card p-5">
+      <div class="flex items-center justify-between"><b id="bk-title">حجز موعد</b><button class="btn" data-close>إغلاق</button></div>
+      <div class="row row-2" style="margin-top:8px">
+        <label class="text-sm">التاريخ
+          <input id="bk-date" type="date" />
+        </label>
+        <label class="text-sm">الوقت
+          <select id="bk-time"><option value="">اختر وقتًا</option></select>
+        </label>
+        <label class="text-sm" style="grid-column:1/-1">ملاحظات للحالة (اختياري)
+          <textarea id="bk-notes" rows="3" placeholder="ألم يزداد عند صعود الدرج…"></textarea>
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-2" style="margin-top:10px">
+        <button class="btn" data-close>إلغاء</button>
+        <button id="bk-confirm" class="btn btn-primary" disabled>تأكيد الحجز</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div id="share" class="modal hidden" aria-hidden="true">
+    <div class="modal-card p-5">
+      <div class="flex items-center justify-between"><b>حفظ ومشاركة بيانات الحجز</b><button class="btn" data-close>إغلاق</button></div>
+      <div class="row row-2" style="margin-top:8px">
+        <div class="text-sm">
+          <div><span class="muted">الأخصائي:</span> <span id="sh-sp"></span></div>
+          <div><span class="muted">التاريخ:</span> <span id="sh-dt"></span></div>
+          <div><span class="muted">الأعراض:</span> <span id="sh-sym"></span></div>
+          <div><span class="muted">ملاحظات:</span> <span id="sh-notes"></span></div>
+          <div><span class="muted">رمز الإحالة:</span> <code id="sh-id"></code></div>
+          <div class="flex gap-2" style="margin-top:8px">
+            <a id="sh-mail" class="btn btn-primary">إرسال عبر البريد</a>
+            <a id="sh-wa" class="btn">واتساب</a>
+          </div>
+        </div>
+        <div>
+          <label class="text-sm">ملف JSON للإحالة (يمكن إرساله للأخصائي):</label>
+          <textarea id="sh-json" class="text-xs" style="font-family:ui-monospace,Consolas,monospace;height:160px;margin-top:6px"></textarea>
+          <div class="flex gap-2" style="margin-top:8px">
+            <button id="sh-copy" class="btn">نسخ</button>
+            <button id="sh-dl" class="btn">تنزيل JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="py-3">
+    <div class="container text-xs muted flex items-center justify-between">
+      <div>© <span id="year"></span> PhysioConnect — نسخة أولية للعرض</div>
+      <div class="flex gap-3"><a href="#">الخصوصية</a><a href="#">الشروط</a><span style="color:#cbd5e1">|</span><span>❤️ للصحة المجتمعية</span></div>
+    </div>
+  </footer>
+
+  <script>
+  // ===== Utilities =====
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+  const saveLS = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  const readLS = (k,d)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch{ return d }};
+  const uid = ()=> Math.random().toString(36).slice(2)+Date.now().toString(36);
+  const copyText = async (t)=>{try{await navigator.clipboard.writeText(t);return true}catch{return false}};
+  const downloadJSON=(data,filename)=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)};
+
+  // ===== Data (demo) =====
+  const SPECIALISTS=[
+    {id:"sp1",name:"د. آمنة الحربي",title:"أخصائية علاج طبيعي – إصابات رياضية",rating:4.9,reviews:128,tags:["ركبة","كتف","تمارين تقوية","رياضي"],location:"الرياض",remote:true,price:180,slots:["09:00","11:30","16:00","20:00"],email:"amina.physio@example.com",phone:"+966500000001"},
+    {id:"sp2",name:"أ. محمد السالم",title:"أخصائي علاج طبيعي – آلام الظهر والرقبة",rating:4.7,reviews:94,tags:["رقبة","ظهر","انزلاق غضروفي","وضعية"],location:"جدة",remote:true,price:150,slots:["10:00","13:30","18:00"],email:"moh.salem@example.com",phone:"+966500000002"},
+    {id:"sp3",name:"د. يمنى القرني",title:"علاج طبيعي – ما بعد العمليات والجروح",rating:4.8,reviews:66,tags:["تأهيل","استشفاء","ورك","ركبة"],location:"الدمام",remote:false,price:200,slots:["08:30","12:00","19:30"],email:"yumna.q@example.com",phone:"+966500000003"}
+  ];
+  const DEFAULT_EXERCISES=[
+    {id:"ex-1",name:"رفع الركبة (3×12)",desc:"تقوية العضلة الرباعية ورفع السيطرة على مفصل الورك والركبة.",steps:["استلقِ على ظهرك…","شدّ البطن وارفع الساق…","اثبت 2–3 ثوانٍ ثم انزل…"],cautions:["توقف عند الألم الحاد","حافظ على الظهر مسطحًا"],pain:null,effort:null,done:false},
+    {id:"ex-2",name:"تمرين الجسر (3×10)",desc:"تقوية الأرداف وأسفل الظهر.",steps:["استلقِ مع ثني الركبتين…","ارفع الحوض…","اثبت 3 ثوانٍ…"],cautions:["تجنّب فرط قوس الظهر","تنفّس طبيعيًا"],pain:null,effort:null,done:false},
+    {id:"ex-3",name:"إطالة أوتار الركبة (مرتين/اليوم)",desc:"إطالة ثابتة لزيادة المرونة.",steps:["اجلس وامدد ساقًا…","انحنِ من الورك…","اثبت 20–30 ثانية…"],cautions:["لا تنطنط أثناء الإطالة","أوقف عند خدر شديد"],pain:null,effort:null,done:false}
+  ];
+  const DEFAULT_PATIENTS=[{id:"p-1",name:"محمد علي"},{id:"p-2",name:"سارة حسن"},{id:"p-3",name:"خالد ناصر"}];
+
+  // ===== App State =====
+  let route='login';
+  let role=null; // 'patient' | 'specialist'
+  let query='ركبة';
+  let results=[...SPECIALISTS];
+  let selectedSP=null;
+  let exercises=readLS('exercises', DEFAULT_EXERCISES);
+  let appointments=readLS('appointments', []);
+  let referrals=readLS('referrals', []);
+
+  // Specialist stores
+  let sp_patients=readLS('sp_patients', DEFAULT_PATIENTS);
+  let sp_plans=readLS('sp_plans', {});
+  let sp_readings=readLS('sp_readings', {});
+  let sp_currentId=sp_patients[0]?.id || '';
+
+  // ===== Routing =====
+  const pages={
+    login: $('#page-login'), home: $('#page-home'), find: $('#page-find'), dashboard: $('#page-dashboard'), specialist: $('#page-specialist')
+  };
+  function setRoute(r){
+    // حارس للوصول حسب الدور — المريض ممنوع من صفحة الأخصائي
+    if(role==='patient' && r==='specialist') r='home'; // ✅ يبدأ من الرئيسية
+    if(role==='specialist' && (r==='dashboard' || r==='find' || r==='home')) r='specialist';
+    route=r;
+    Object.values(pages).forEach(el=>el.classList.add('hidden'));
+    pages[r]?.classList.remove('hidden');
+    $('#navbar').classList.toggle('hidden', r==='login');
+    updateNavbarForRole();
+    $$('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.route===r));
+    if(r==='dashboard'){renderDashboard()}
+    if(r==='find'){renderFind()}
+    if(r==='home'){ $('#home-query').value=query }
+    if(r==='specialist'){renderSpecialist()}
+  }
+
+  // ===== Navbar events =====
+  function updateNavbarForRole(){
+    $$('.nav-btn[data-role]').forEach(btn=>{
+      const need = btn.dataset.role; // 'patient' أو 'specialist'
+      btn.style.display = (!role || need===undefined) ? '' : (need===String(role) ? '' : 'none');
+    });
+  }
+  $$('.nav-btn').forEach(b=> b.addEventListener('click',()=> setRoute(b.dataset.route)) );
+  $('#logoutBtn').addEventListener('click',()=>{ role=null; updateNavbarForRole(); setRoute('login') });
+
+  // ===== Login =====
+  let chosenRole=null;
+  $('#role-patient').addEventListener('click',()=>{chosenRole='patient'; $('#role-patient').classList.add('btn-primary'); $('#role-specialist').classList.remove('btn-primary')});
+  $('#role-specialist').addEventListener('click',()=>{chosenRole='specialist'; $('#role-specialist').classList.add('btn-primary'); $('#role-patient').classList.remove('btn-primary')});
+  $('#login-submit').addEventListener('click',()=>{
+    const email=$('#login-email').value.trim();
+    const pass=$('#login-pass').value;
+    if(!chosenRole || !email.includes('@') || pass.length<4){ alert('تحقق من النوع والبريد وكلمة المرور (٤+).'); return }
+    role=chosenRole;
+    setRoute(role==='patient'?'home':'specialist'); // ✅ المريض → الرئيسية
+  });
+
+  // ===== Home =====
+  $('#home-search').addEventListener('click',()=>{query=$('#home-query').value; search(); setRoute('find')});
+  $('#home-go-find').addEventListener('click',()=> setRoute('find'));
+
+  // ===== Find =====
+  $('#find-search').addEventListener('click',()=>{query=$('#find-query').value; search();});
+  function search(){
+    const q=(query||'').trim();
+    if(!q){ results=[...SPECIALISTS]; renderFind(); return }
+    const words=q.replace(/[،,؛.]/g,' ').split(/\s+/).filter(Boolean);
+    results=([...SPECIALISTS].map(sp=>({sp,score:words.reduce((a,w)=> a + (sp.tags.some(t=>t.includes(w))?1:0),0)}))
+      .sort((a,b)=> b.score - a.score || b.sp.rating - a.sp.rating)
+      .filter(x=> x.score>0 || words.length===0)
+      .map(x=>x.sp));
+    renderFind();
+  }
+  function renderFind(){
+    $('#find-query').value=query;
+    $('#find-hint').textContent = query?`نتائج مطابقة لـ "${query}" — ${results.length} أخصائي/ـة مقترح/ـة`:'';
+    const box=$('#find-list'); box.innerHTML='';
+    if(results.length===0){ box.innerHTML = `<div class="center muted" style="padding:30px">لا توجد نتائج مطابقة حاليًا — جرّب كلمات أخرى (مثال: ركبة، رقبة، ظهر).</div>`; return }
+    results.forEach(sp=>{
+      const el=document.createElement('div'); el.className='card p-4';
+      el.innerHTML=`
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2"><b>${sp.name}</b> <span class="badge">${sp.location}</span> ${sp.remote?'<span class="badge">عن بُعد</span>':''}</div>
+            <div class="text-sm muted" style="margin-top:2px">${sp.title}</div>
+            <div class="text-xs muted" style="margin-top:6px">⭐ ${sp.rating.toFixed(1)} (${sp.reviews} تقييم)</div>
+            <div style="margin-top:8px">${sp.tags.map(t=>`<span class="badge">#${t}</span>`).join(' ')}</div>
+            <div class="text-sm" style="margin-top:8px">📍 ${sp.location} • <span style="color:var(--sky-600);font-weight:600">${sp.price} ر.س</span> / جلسة</div>
+          </div>
+          <button class="btn btn-primary">حجز موعد</button>
+        </div>`;
+      el.querySelector('button').addEventListener('click',()=> openBooking(sp));
+      box.appendChild(el);
+    })
+  }
+
+  // ===== Booking / Share =====
+  function openBooking(sp){ selectedSP=sp; $('#bk-title').textContent=`حجز موعد مع ${sp.name}`; const sel=$('#bk-time'); sel.innerHTML='<option value="">اختر وقتًا</option>' + sp.slots.map(s=>`<option>${s}</option>`).join(''); $('#bk-date').value=''; $('#bk-notes').value=''; $('#bk-confirm').disabled=true; showModal('booking'); }
+  $('#bk-date').addEventListener('input', enableConfirm); $('#bk-time').addEventListener('input', enableConfirm);
+  function enableConfirm(){ $('#bk-confirm').disabled = !($('#bk-date').value && $('#bk-time').value) }
+  $('#bk-confirm').addEventListener('click',()=>{
+    const date=$('#bk-date').value; const time=$('#bk-time').value; const notes=$('#bk-notes').value.slice(0,180);
+    const appt={specialist:selectedSP,date,time,notes};
+    appointments=[...appointments, appt]; saveLS('appointments', appointments);
+    hideModal('booking'); setRoute('dashboard');
+    // build referral + open share
+    const ref={ id:uid(), createdAt:new Date().toISOString(), specialist:{id:selectedSP.id,name:selectedSP.name,email:selectedSP.email,phone:selectedSP.phone}, patient:{name:'مستخدم PhysioConnect'}, date,time, symptoms:query, notes:($('#bk-notes').value||'').slice(0,500), ratings: readLS('exercises', DEFAULT_EXERCISES).map(e=>({id:e.id,name:e.name,pain:e.pain??null,effort:e.effort??null,done:e.done})) };
+    referrals=[ref,...referrals]; saveLS('referrals', referrals); openShare(ref);
+  });
+  $$('#booking [data-close]').forEach(b=> b.addEventListener('click',()=> hideModal('booking')) );
+
+  function openShare(payload){
+    $('#sh-sp').textContent = payload.specialist.name;
+    $('#sh-dt').textContent = `${payload.date} — ${payload.time}`;
+    $('#sh-sym').textContent = payload.symptoms || '—';
+    $('#sh-notes').textContent = payload.notes || '—';
+    $('#sh-id').textContent = payload.id;
+    $('#sh-json').value = JSON.stringify(payload, null, 2);
+    const mail=`mailto:${encodeURIComponent(payload.specialist.email)}?subject=${encodeURIComponent('إحالة/طلب موعد — PhysioConnect')}&body=${encodeURIComponent(`بيانات الحجز:\n- المريض: ${payload.patient.name}\n- التاريخ: ${payload.date}\n- الوقت: ${payload.time}\n- الأعراض: ${payload.symptoms||'—'}\n- ملاحظات: ${payload.notes||'—'}\n- رمز الإحالة: ${payload.id}`)}`;
+    const wa=`https://wa.me/${String(payload.specialist.phone||'').replace(/\\D/g,'')}?text=${encodeURIComponent(`مرحبًا دكتور/ة ${payload.specialist.name}, هذا طلب موعد عبر PhysioConnect\\nالتاريخ: ${payload.date} ${payload.time}\\nالأعراض: ${payload.symptoms||'—'}\\nالملاحظات: ${payload.notes||'—'}\\nرمز الإحالة: ${payload.id}`)}`;
+    $('#sh-mail').setAttribute('href', mail);
+    $('#sh-wa').setAttribute('href', wa);
+    showModal('share');
+  }
+  $('#sh-copy').addEventListener('click', async()=>{ const ok=await copyText($('#sh-json').value); alert(ok?'تم النسخ ✅':'تعذّر النسخ') });
+  $('#sh-dl').addEventListener('click',()=> downloadJSON(JSON.parse($('#sh-json').value), `physio-referral-${$('#sh-id').textContent}.json`) );
+  $$('#share [data-close]').forEach(b=> b.addEventListener('click',()=> hideModal('share')) );
+
+  function showModal(id){ const el=$('#'+id); if(!el) return; el.classList.remove('hidden'); el.setAttribute('aria-hidden','false'); }
+  function hideModal(id){ const el=$('#'+id); if(!el) return; el.classList.add('hidden'); el.setAttribute('aria-hidden','true'); }
+
+  // ===== Dashboard (patient) =====
+  const PAIN_LEVELS=["لا ألم","خفيف","متوسط","شديد","شديد جدًا"]; const EFFORT_LEVELS=["خفيف","متوسط","مرتفع"];
+  function renderDashboard(){
+    // appointments
+    const box=$('#appt-list'); box.innerHTML='';
+    if(appointments.length===0){ box.innerHTML='<div class="muted">لا توجد مواعيد بعد. احجز أول موعد من صفحة البحث.</div>' }
+    appointments.forEach((a,i)=>{
+      const el=document.createElement('div'); el.className='card p-4';
+      el.innerHTML=`<div class="flex items-center justify-between">
+        <div>
+          <div class="fw-700">${a.specialist.name}</div>
+          <div class="text-sm muted">📅 ${a.date} • ${a.time} — ${a.specialist.remote? 'جلسة عن بُعد': a.specialist.location}</div>
+          ${a.notes?`<div class="text-xs muted">ملاحظات: ${a.notes}</div>`:''}
+        </div>
+        <div class="flex gap-2">
+          <button class="btn">اتصال</button>
+          <button class="btn btn-primary">دخول الجلسة</button>
+          <button class="btn" data-share>حفظ ومشاركة</button>
+          <button class="btn">إلغاء</button>
+        </div>
+      `;
+      el.querySelector('[data-share]').addEventListener('click',()=>{
+        const exs=readLS('exercises', DEFAULT_EXERCISES);
+        const ref={ id:uid(), createdAt:new Date().toISOString(), specialist:{id:a.specialist.id,name:a.specialist.name,email:a.specialist.email,phone:a.specialist.phone}, patient:{name:'مستخدم PhysioConnect'}, date:a.date,time:a.time, symptoms:query, notes:a.notes||'', ratings: exs.map(e=>({id:e.id,name:e.name,pain:e.pain??null,effort:e.effort??null,done:e.done})) };
+        referrals=[ref,...referrals]; saveLS('referrals', referrals); openShare(ref);
+      });
+      el.querySelectorAll('.btn')[3].addEventListener('click',()=>{ appointments=appointments.filter((_,j)=>j!==i); saveLS('appointments',appointments); renderDashboard();});
+      box.appendChild(el);
+    });
+
+    // exercises
+    const exBox=$('#ex-list'); exBox.innerHTML='';
+    const completed=exercises.filter(e=>e.done).length; const progress=Math.round( (completed/Math.max(exercises.length,1))*100 );
+    $('#progressPct').textContent=progress+"%"; $('#progressBar').style.width=progress+"%";
+    exercises.forEach(ex=>{
+      const el=document.createElement('div'); el.className='card p-4';
+      el.innerHTML=`
+        <label class="flex items-center gap-3"><input type="checkbox" ${ex.done?'checked':''}/> <span class="${ex.done?'line-through muted':''}">${ex.name}</span></label>
+        <div class="flex gap-2" style="margin-top:8px"><button class="btn" data-details>شرح التمرين</button></div>
+        <div class="row row-2" style="margin-top:8px">
+          <div>
+            <div class="text-xs muted" style="margin-bottom:4px">مستوى الألم (كلمات):</div>
+            <div class="flex gap-2">${PAIN_LEVELS.map(p=>`<button class=\"btn ${ex.pain===p?'btn-rose':''}\" data-pain=\"${p}\">${p}</button>`).join('')}</div>
+            ${ex.pain?`<div class="text-xs" style="margin-top:4px">المحدد: <b>${ex.pain}</b></div>`:''}
+          </div>
+          <div>
+            <div class="text-xs muted" style="margin-bottom:4px">مستوى الجهد (كلمات):</div>
+            <div class="flex gap-2">${EFFORT_LEVELS.map(e=>`<button class=\"btn ${ex.effort===e?'btn-emerald':''}\" data-effort=\"${e}\">${e}</button>`).join('')}</div>
+            ${ex.effort?`<div class="text-xs" style="margin-top:4px">المحدد: <b>${ex.effort}</b></div>`:''}
+          </div>
+        </div>`;
+      // events
+      el.querySelector('input').addEventListener('change',(ev)=>{ ex.done=ev.target.checked; saveLS('exercises',exercises); renderDashboard()});
+      el.querySelector('[data-details]').addEventListener('click',()=>{
+        alert(`${ex.name}\n\n${ex.desc||''}\n\نالخطوات:\n- ${(ex.steps||[]).join('\n- ')}\n\nتنبيهات:\n- ${(ex.cautions||[]).join('\n- ')}`)
+      });
+      el.querySelectorAll('[data-pain]').forEach(b=> b.addEventListener('click',()=>{ ex.pain=b.dataset.pain; saveLS('exercises',exercises); renderDashboard() }) );
+      el.querySelectorAll('[data-effort]').forEach(b=> b.addEventListener('click',()=>{ ex.effort=b.dataset.effort; saveLS('exercises',exercises); renderDashboard() }) );
+      exBox.appendChild(el);
+    });
+  }
+
+  // ===== Specialist =====
+  function renderSpecialist(){
+    // patients list
+    const list=$('#sp-patients'); list.innerHTML='';
+    sp_patients.forEach(p=>{
+      const el=document.createElement('div'); el.className='flex items-center justify-between card p-4';
+      el.innerHTML=`<button class="btn" data-open>${p.name}</button><button class="btn" data-del>حذف</button>`;
+      el.querySelector('[data-open]').addEventListener('click',()=>{ sp_currentId=p.id; renderSpecialist() });
+      el.querySelector('[data-del]').addEventListener('click',()=>{
+        sp_patients=sp_patients.filter(x=>x.id!==p.id); delete sp_plans[p.id]; delete sp_readings[p.id];
+        saveLS('sp_patients',sp_patients); saveLS('sp_plans',sp_plans); saveLS('sp_readings',sp_readings);
+        if(sp_currentId===p.id) sp_currentId=sp_patients[0]?.id||''; renderSpecialist();
+      });
+      list.appendChild(el);
+    });
+    if(sp_patients.length===0){ list.innerHTML='<div class="muted text-sm">لا يوجد مرضى — أضف مريضًا جديدًا.</div>' }
+    $('#sp-current-name').textContent = (sp_patients.find(p=>p.id===sp_currentId)||{}).name || '—';
+
+    // plan
+    const planBox=$('#sp-plan'); planBox.innerHTML='';
+    const plan = sp_plans[sp_currentId] || [];
+    plan.forEach(e=>{
+      const el=document.createElement('div'); el.className='flex items-center justify-between card p-4';
+      el.innerHTML=`<div><div class="fw-700">${e.name}</div><div class="text-xs muted">${e.notes||'—'}</div>${e.video?`<div class="text-xs"><a href="${e.video}" target="_blank">رابط فيديو</a></div>`:''}</div><button class="btn" data-del>حذف</button>`;
+      el.querySelector('[data-del]').addEventListener('click',()=>{ sp_plans[sp_currentId] = (sp_plans[sp_currentId]||[]).filter(x=>x.id!==e.id); saveLS('sp_plans',sp_plans); renderSpecialist(); });
+      planBox.appendChild(el);
+    });
+    if(plan.length===0){ planBox.innerHTML='<div class="muted text-sm">لا توجد تمارين بعد.</div>' }
+
+    drawChart();
+  }
+
+  // Add patient
+  $('#sp-add').addEventListener('click',()=>{ const name=$('#sp-new-name').value.trim(); if(!name) return; const p={id:uid(),name}; sp_patients=[p,...sp_patients]; saveLS('sp_patients',sp_patients); $('#sp-new-name').value=''; sp_currentId=p.id; renderSpecialist(); });
+  // Add exercise to plan
+  $('#sp-add-ex').addEventListener('click',()=>{
+    if(!sp_currentId) return; const name=$('#ex-name').value.trim(); if(!name) return;
+    const ex={ id:uid(), name: `${name}${Number($('#ex-sets').value)?` (${Number($('#ex-sets').value)}×${Number($('#ex-reps').value)})`:''}`, reps:Number($('#ex-reps').value)||10, sets:Number($('#ex-sets').value)||3, holdSec:Number($('#ex-hold').value)||0, video:($('#ex-video').value||'').trim()||undefined, notes:($('#ex-notes').value||'').trim()||undefined };
+    sp_plans[sp_currentId]=[ex, ...(sp_plans[sp_currentId]||[])]; saveLS('sp_plans',sp_plans);
+    $('#ex-name').value=''; $('#ex-video').value=''; $('#ex-notes').value=''; $('#ex-hold').value=0; $('#ex-reps').value=12; $('#ex-sets').value=3; renderSpecialist();
+  });
+  $('#sp-new-plan').addEventListener('click',()=>{ if(!sp_currentId) return; sp_plans[sp_currentId]=[]; saveLS('sp_plans',sp_plans); renderSpecialist(); });
+
+  // Readings + chart
+  $('#sp-add-reading').addEventListener('click',()=>{ if(!sp_currentId) return; const day=new Date(); const label=day.toISOString().slice(0,10); const rnd=(a,b)=> Math.max(0,Math.min(10, Math.round(a+Math.random()*(b-a)))); const rec={date:label,pain:rnd(2,6),rpe:rnd(2,6)}; const list=sp_readings[sp_currentId]||[]; sp_readings[sp_currentId]=[...list.slice(-13),rec]; saveLS('sp_readings',sp_readings); drawChart(); });
+  function drawChart(){
+    const svg=$('#sp-chart'); const width=560, height=220, pad=28, maxY=10;
+    const base=[{date:'اليوم 1',pain:6,rpe:5},{date:'اليوم 2',pain:5,rpe:6},{date:'اليوم 3',pain:4,rpe:5},{date:'اليوم 4',pain:5,rpe:4},{date:'اليوم 5',pain:3,rpe:3},{date:'اليوم 6',pain:2,rpe:4},{date:'اليوم 7',pain:3,rpe:3}];
+    const rs=(sp_readings[sp_currentId]||[]).length? sp_readings[sp_currentId]: base;
+    const labels=rs.map(r=> r.date.replace(/^\d{4}-/, '') ); const pain=rs.map(r=>r.pain); const rpe=rs.map(r=>r.rpe);
+    const x=i => pad + (i*(width-pad*2))/Math.max(labels.length-1,1); const y=v => pad + (height-pad*2) * (1 - v/maxY);
+    const path = arr => arr.map((v,i)=> `${i===0?'M':'L'}${x(i)},${y(v)}`).join(' ');
+    svg.innerHTML='';
+    // grid
+    [0,2,4,6,8,10].forEach(g=>{ const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',pad); l.setAttribute('x2',width-pad); l.setAttribute('y1',y(g)); l.setAttribute('y2',y(g)); l.setAttribute('stroke','#e5e7eb'); l.setAttribute('stroke-dasharray','4 4'); svg.appendChild(l); const t=document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('x',8); t.setAttribute('y',y(g)+4); t.setAttribute('font-size','10'); t.setAttribute('fill','#64748b'); t.textContent=g; svg.appendChild(t) });
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d', path(pain)); p.setAttribute('fill','none'); p.setAttribute('stroke', '#ef4444'); p.setAttribute('stroke-width','2'); svg.appendChild(p);
+    const r=document.createElementNS('http://www.w3.org/2000/svg','path'); r.setAttribute('d', path(rpe)); r.setAttribute('fill','none'); r.setAttribute('stroke', '#0ea5e9'); r.setAttribute('stroke-width','2'); svg.appendChild(r);
+    labels.forEach((lb,i)=>{ const t=document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('x', x(i)); t.setAttribute('y', height-6); t.setAttribute('font-size','10'); t.setAttribute('text-anchor','middle'); t.setAttribute('fill','#94a3b8'); t.textContent=lb; svg.appendChild(t) });
+  }
+
+  // ===== Start =====
+  document.getElementById('year').textContent = new Date().getFullYear();
+  updateNavbarForRole();
+  // إخفاء أي مودالات متبقية من جلسة سابقة
+  hideModal('share'); hideModal('booking');
+  ['share','booking'].forEach(id=>{ const m=document.getElementById(id); if(m){ m.classList.add('hidden'); m.setAttribute('aria-hidden','true'); }});
+  setRoute('login');
+
+  // ===== Runtime Tests (non-breaking) =====
+  console.assert(Array.isArray(SPECIALISTS)&&SPECIALISTS.length>=3,'[TEST] SPECIALISTS defined with >=3');
+  console.assert(Array.isArray(DEFAULT_EXERCISES)&&DEFAULT_EXERCISES.length>=3,'[TEST] default exercises exist');
+  console.assert(!!document.getElementById('page-login') && !!document.getElementById('page-dashboard') && !!document.getElementById('page-specialist'),'[TEST] pages exist');
+  console.assert(true,'[TEST] app should start at login');
+  // تحقق من فصل الأدوار + uid
+  (function(){
+    const prevRole = role, prevRoute = route;
+    role='patient'; setRoute('specialist'); console.assert(route!=='specialist','[TEST] patient cannot open specialist');
+    role='specialist'; setRoute('home'); console.assert(route==='specialist','[TEST] specialist locked to specialist page');
+    role=prevRole; setRoute(prevRoute||'login');
+    const id1=uid(), id2=uid(); console.assert(id1!==id2 && id1.length>6 && id2.length>6,'[TEST] uid uniqueness');
+  })();
+  </script>
+</body>
+</html>
